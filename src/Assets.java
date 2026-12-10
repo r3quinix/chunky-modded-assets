@@ -35,7 +35,7 @@ public final class Assets implements BlockProvider {
                 try(ZipFile zip=new ZipFile(path.toFile())) {
                     var entries=zip.entries();while(entries.hasMoreElements()) {
                         var e=entries.nextElement();String n=e.getName();
-                        if(!e.isDirectory()&&n.matches("assets/[a-z0-9_.-]+/(blockstates/.*\\.json|models/.*\\.json|textures/.*\\.png)")&&e.getSize()>=0&&e.getSize()<=LIMIT)resources.put(n,new Entry(path,n));
+                        if(!e.isDirectory()&&n.matches("assets/[a-z0-9_.-]+/(blockstates/.*\\.json|models/.*\\.json|geo/.*\\.json|textures/.*\\.png)")&&e.getSize()>=0&&e.getSize()<=LIMIT)resources.put(n,new Entry(path,n));
                     }
                 }catch(IOException e){Log.warn("Modded Assets: skipping archive "+path+": "+e.getMessage());}
             }

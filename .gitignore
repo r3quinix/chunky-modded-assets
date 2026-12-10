@@ -1,0 +1,8 @@
+*.jar
+*.class
+classes/
+test-classes/
+*.zip
+modded-assets/
+*.log
+build/
