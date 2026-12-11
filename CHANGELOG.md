@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.1.2 Elytra Test 1 (experimental)
-
-Static vanilla elytra geometry for equipped players/stands through the existing opt-in BVH adapter. Reads modern or legacy local texture paths; original Geo armour/block logic retained. 0.1.1 live testing passed geometry, stands, CPU/GPU consistency and blocks; textures and player fit partial. Alex's Mobs armour pending supplied JAR.
+## 0.1.2 — Armour Test 2 (experimental)
+- Limited modern equipment JSON support for standard humanoid layers.
+- Restricted static Java model decoder and Alex's Mobs equipment bindings; 15 items generated 808 native triangles without executing mod code.
+- Retain the preceding 0.1.2 Elytra Test 1 static vanilla wing geometry/resource-pack loader and regression tests, and add Tarantula Hawk Elytra geometry. Vanilla texture test is synthetic; real asset loading and appearance pending.
+- Retain existing Geo and block render paths. Paladins 24-piece and Farmer's Delight 95-variant regression tests passed. Initial live Paladins test: geometry/stands/CPU-GPU passed, player and texture fidelity partial, pose not tested.
 
 ## 0.1.1 — Armour Test 1 (experimental)
 - Index static Geo model JSON; use original PNG textures as data.

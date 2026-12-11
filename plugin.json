@@ -2,7 +2,7 @@
   "name": "Chunky Modded Assets",
   "author": "Chunky Modded Assets contributors",
   "main": "moddedassets.ModdedAssets",
-  "version": "0.1.2-snapshot495-elytra-test1",
+  "version": "0.1.2-snapshot495-armor-test2",
   "targetVersion": "2.5.0-SNAPSHOT.495.g5acb6c2",
   "description": "Experimental static JSON block, crop and Geo armour importer for mod asset archives; supports CPU and OpenCL model interfaces."
 }
