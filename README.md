@@ -1,6 +1,6 @@
 # Chunky Modded Assets — snapshot 495
 
-**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Validated armour baseline:** 0.1.2 Armour Test 2 (all eleven live checks passed). **Current experimental build:** 0.1.3 Armour Test 3.
+**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Validated armour baseline:** 0.1.3 Armour Test 3 (all seven live checks passed; 0.1.2 also passed all eleven).
 
 Experimental independent Chunky plugin, targeting core `2.5.0-SNAPSHOT.495.g5acb6c2`. Reads static block models from locally supplied Minecraft mod JARs/ZIPs as data only; does not execute mod code. It is not a Fabric mod. Uses Chunky's BlockProvider, AbstractModelBlock and QuadModel APIs; the existing CPU and OpenCL renderers can consume these interfaces. No changes to the OpenCL plugin are required for this test.
 
