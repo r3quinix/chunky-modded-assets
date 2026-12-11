@@ -24,12 +24,14 @@ final class GeoArmor {
     record Mesh(int width,int height,Map<String,Bone> bones){}
     record Part(String slot,String limb, Bone root,List<Bone> chain,JsonObject cube){}
     final Assets assets;
+    final Elytra elytra;
     final Map<String,Binding> overrides=new HashMap<>();
     final Map<String,Mesh> models=new HashMap<>();
     final Map<String,Texture> textures=new HashMap<>();
     final Set<String> warnings=new HashSet<>();
     GeoArmor(Assets assets,Path directory) {
         this.assets=assets;
+        this.elytra=new Elytra(this);
         for(String set:List.of("paladin_armor","crusader_armor","netherite_crusader_armor","priest_robe","prior_robe","netherite_prior_robe"))
             overrides.put("paladins:"+set,new Binding("paladins:"+(set.endsWith("robe")?"priest_robes":"paladin_armor"),"paladins:armor/"+set));
         Path mapping=directory.resolve("armor-mappings.json");
@@ -170,14 +172,18 @@ final class GeoArmor {
         Geared geared=(Geared)actor;Poseable pose=(Poseable)actor;
         Map<String,Binding> selected=new LinkedHashMap<>();
         for(String slot:SLOTS){String id=geared.getGear().get(slot).object().get("id").stringValue("");Binding b=binding(id,slot);if(b!=null)selected.put(slot,b);}
-        if(selected.isEmpty())return actor;
+        boolean wings=Elytra.ID.equals(geared.getGear().get("chest").object().get("id").stringValue(""));
+        if(selected.isEmpty()&&!wings)return actor;
         return new Entity(new Vector3(actor.position)){
             @Override public Collection<Primitive> primitives(Vector3 offset){
                 List<Primitive> imported=new ArrayList<>();JsonObject gear=geared.getGear().copy();
                 for(var entry:selected.entrySet())try{
                     imported.addAll(armour(entry.getValue(),entry.getKey(),pose,actor instanceof ArmorStand,offset));gear.remove(entry.getKey());
                 }catch(Exception e){warn(geared.getGear().get(entry.getKey()).object().get("id").stringValue(""),e);}
+                if(wings)try{imported.addAll(Elytra.geometry(elytra.texture(),pose,actor instanceof ArmorStand,offset));}
+                catch(Exception e){warn(Elytra.ID,e);}
                 if(imported.isEmpty())return actor.primitives(offset);
+                if(selected.isEmpty()){imported.addAll(actor.primitives(offset));return imported;}
                 // Copy only for primitive generation; no mutation of original actors or scene JSON.
                 JsonObject snapshot=actor.toJson().object().copy();snapshot.remove("gear");snapshot.add("gear",gear);
                 Entity copy=actor instanceof PlayerEntity?new PlayerEntity(snapshot):new ArmorStand(snapshot);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 Elytra Test 1 (experimental)
+
+Static vanilla elytra geometry for equipped players/stands through the existing opt-in BVH adapter. Reads modern or legacy local texture paths; original Geo armour/block logic retained. 0.1.1 live testing passed geometry, stands, CPU/GPU consistency and blocks; textures and player fit partial. Alex's Mobs armour pending supplied JAR.
+
 ## 0.1.1 — Armour Test 1 (experimental)
 - Index static Geo model JSON; use original PNG textures as data.
 - Paladins six armour sets (24 pieces), convention-based discovery and optional `armor-mappings.json` binding overrides.
