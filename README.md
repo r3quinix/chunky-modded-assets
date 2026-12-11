@@ -1,13 +1,13 @@
 # Chunky Modded Assets — snapshot 495
 
-**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Validated armour baseline:** 0.1.3 Armour Test 3 (all seven live checks passed; 0.1.2 also passed all eleven).
+**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Validated armour baseline:** 0.1.3 Armour Test 3 (all seven live checks passed; 0.1.2 also passed all eleven). **Current experimental build:** 0.2.0 Mob Test 1.
 
 Experimental independent Chunky plugin, targeting core `2.5.0-SNAPSHOT.495.g5acb6c2`. Reads static block models from locally supplied Minecraft mod JARs/ZIPs as data only; does not execute mod code. It is not a Fabric mod. Uses Chunky's BlockProvider, AbstractModelBlock and QuadModel APIs; the existing CPU and OpenCL renderers can consume these interfaces. No changes to the OpenCL plugin are required for this test.
 
 ## Install
 
 1. Close Chunky. Keep the currently working OpenCL plugin installed.
-2. Copy `chunky-modded-assets-0.1.3-snapshot495-armor-test3.jar` (or the validated 0.1.0 baseline if not testing armour) into the Chunky plugins directory and enable it in the launcher if required.
+2. Copy `chunky-modded-assets-0.2.0-snapshot495-mob-test1.jar` (or the validated 0.1.0 baseline if not testing armour) into the Chunky plugins directory and enable it in the launcher if required.
 3. Create `modded-assets` inside the active Chunky settings directory (normally `~/.chunky/modded-assets/`). Copy the original Farmer's Delight mod JAR into that directory. Do NOT put the Minecraft mod JAR in Chunky's plugins directory.
 4. Restart Chunky. Look for `Chunky Modded Assets: indexed 133 block IDs ...` when only the tested Farmer's Delight archive is supplied.
 5. Load the scene again. If an existing scene still shows question marks, reload its chunks or create a fresh scene from the world. Start a fresh render, not a resumed sample dump. Compare CPU and OpenCL.
@@ -28,7 +28,7 @@ Paladins 3.1.3.003+26.2 uses two static Bedrock-style `geo/*.geo.json` models an
 
 ### Enable armour
 
-1. Remove the previous Modded Assets plugin from the active plugins folder. Install 0.1.2, keeping OpenCL unchanged.
+1. Remove the previous Modded Assets plugin from the active plugins folder. Install the current build, keeping OpenCL unchanged.
 2. Copy the original Paladins JAR into the existing modded-assets directory beside the other mods, then restart Chunky.
 3. In **Advanced → BVH build method**, select `MODDED_ASSETS`. Reload scene/chunks so the entity BVH is rebuilt. This wraps Chunky's standard SAH_MA builder and returns its native BinaryBVH, which OpenCL exports. The block importer does not depend on this selection. For rollback choose `SAH_MA` and reload. When opening saved scenes check the setting again.
 4. Compare a player and armour stand with a full set and individual pieces, both CPU and GPU. Verify colours, cutouts, pose, shoulder/limb fit, and that vanilla gear and plants are unaffected. Saved player gear IDs and scene-loaded stands are the input; arbitrary modded NPC models are not added by this release.
@@ -76,3 +76,19 @@ Requires JDK 17+ and the exact core JAR. `./build.sh /path/to/chunky-core.jar /p
 Observed: 133 blockstate IDs indexed; 472 variant keys compiled; 957 keys unsupported; 95 priority variants passed, zero failed. This is not a count of unique models or fully supported block IDs; multipart states are excluded from the per-variant count. Verified native BlockSpec dispatch, optional Air fallback, native cube and crossed-plane intersection (111 plant hits, 114 misses), alpha mask and finite nonzero quad areas. Subsequently the owner passed all ten live block acceptance checks, including CPU/GPU consistency, plants, crops, soil, transparency and vanilla regression checks. Additional mod JARs dynamically rendered most of their blocks and plants; unidentified question marks remain. Initial Paladins armour integration has had partial live validation as described above. The local tests used a FastMath stand-in solely because Commons Math3 was missing. 
 
 GPL-3.0; see LICENSE. Chunky is developed by the Chunky project and contributors; Farmer's Delight, Paladins, Alex's Mobs Continued and their assets belong to their respective authors. Alex's Mobs Continued is LGPL-3.0 according to its supplied mod metadata; source: https://github.com/Codx-org/AlexsMobsContinued. No mod assets or class files are distributed. This plugin is independent and unofficial.
+
+
+## 0.2.0 Mob Test 1 — opt-in static animals
+
+Three adult Alex's Mobs animals: `alexsmobs:platypus`, `alexsmobs:raccoon`, `alexsmobs:grizzly_bear`. Uses the exact local Alex's Mobs archive (`2.3.0-fabric+26.2` tested). No mod code is executed. `CitadelModel` reads only a restricted straight-line constructor instruction subset, validates method/field owners and descriptors, interprets constant model-building calls as inert data, rejects unsupported instructions, cycles, and oversized geometry. Three explicit bindings select the original models and base textures. Ordinary static pose only; renderer scale 0.9/0.75/1 respectively; optional fedora, bear hat and microphone are excluded. No animation, juveniles (skipped), variants, eyes/honey/snow overlays, tamed accessories or passengers yet.
+
+1. Install the current plugin and keep the original Alex's Mobs JAR in `modded-assets`.
+2. Enable **only for a test copy of a scene**: add `-Dchunky.moddedAssets.mobs=true` to the launched Chunky application's JVM options. On Linux, `JAVA_TOOL_OPTIONS=-Dchunky.moddedAssets.mobs=true java -jar /path/to/ChunkyLauncher.jar --launcher` also propagates the property to child JVMs. Do not replace other existing Java options unintentionally.
+3. Keep `MODDED_ASSETS` BVH selected for armour. Mob import itself uses the scene factory and native world BVH, not the armour wrapper. Check startup log for `Modded Assets: experimental static mob scene factory enabled (platypus, raccoon, grizzly bear)`. If another plugin already installed a custom scene factory or the render controller is initialized, mob integration refuses to replace it.
+4. In Minecraft place adult test animals in selected chunks (use a safe enclosure for grizzlies); save the world, close the world or take a consistent saved copy. Open/reload the chunks in Chunky and check `Modded Assets: imported N static mobs` in the log. The importer reads `.Entities` with Chunky's native MCRegion reader for the selected dimension and loaded chunks only, including negative chunk coordinates. It does not write to the world. It filters child animals, out-of-range positions and duplicates, with a 10,000-animal cap.
+5. Compare CPU and OpenCL render, facing/placement/scale and textures, plus ordinary blocks, armour and vanilla entities. Save under a new scene name, reopen without reloading chunks, and confirm same animals are present. Then reload twice; verify no duplicate animals. To update animal positions after in-game changes reload chunks. Start fresh renders after geometry changes, never mix old sample dumps with new geometry.
+6. Rollback: remove the JVM property, or replace the plugin with validated 0.1.3. Use a backup of the pre-mob scene if needed. Saved custom data is stored in the scene JSON `additionalData` under `modded-assets:static-mobs-v1`; native entity JSON excludes the custom animal objects. Reopening requires the plugin, flag and original assets. Do not save over an important scene with missing assets or disabled import.
+
+Implementation note: `MobScene` uses a plugin `SceneFactory`, the protected scene origin, native `MCRegion.getEntityTags`, and an isolated reflection hook into snapshot 495's private `Scene.entities` and `SceneEntities.entities` fields to copy/replace the world entity list (public collection is immutable). Native actors are preserved. After chunk load it rebuilds the native world BVH. Saved records are restored during `fromJson`, before the native octree/BVH load. No Chunky core binary or OpenCL modification. The scene factory, region scan, saved scene round-trip and CPU/OpenCL visuals have **not been live validated**. Full app dependencies unavailable in the build environment; tests validate NBT records and JSON record round trips, not a real world/scene round trip.
+
+Host checks (`USE_TEST_MATH_STUB=1 ./test-mobs.sh CORE_JAR ASSET_DIRECTORY`): three actual model textures and geometry, 348 triangles (grizzly 132, platypus 96, raccoon 120), native BVH leaf pack and 1,077 ray hits, position/negative-chunk/height/age filters, yaw and scene offsets, deduplicated saved record round trip. Existing 95 FD priority variants, 24 Paladins pieces, 24 Rogues bindings, 15 Alex equipment pieces and synthetic Elytra suite also passed. Test-only FastMath/FastUtil classes never ship. Full SAH_MA, in-app chunk discovery, texture orientation/fit and scene reload pending. No assets redistributed.

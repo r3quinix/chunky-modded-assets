@@ -19,7 +19,8 @@ final class StaticLayer {
     final Object[] cp;
     final byte[] code;
     final int localCount;
-    StaticLayer(byte[] bytes,String method)throws IOException{
+    StaticLayer(byte[] bytes,String method)throws IOException{this(bytes,method,false);}
+    StaticLayer(byte[] bytes,String method,boolean constructor)throws IOException{
         var in=new DataInputStream(new ByteArrayInputStream(bytes));
         if(in.readInt()!=0xcafebabe)throw new IOException("Not a class file");in.readUnsignedShort();in.readUnsignedShort();
         cp=new Object[in.readUnsignedShort()];
@@ -37,7 +38,7 @@ final class StaticLayer {
             int flags=in.readUnsignedShort();String name=str(in.readUnsignedShort()),desc=str(in.readUnsignedShort());int attrs=in.readUnsignedShort();
             for(int j=0;j<attrs;j++){String attr=str(in.readUnsignedShort());int len=in.readInt();if(len<0||len>Assets.LIMIT)throw new IOException("Attribute size");
                 byte[] data=in.readNBytes(len);if(data.length!=len)throw new EOFException();
-                if(name.equals(method)&&attr.equals("Code")&&(flags&8)!=0&&desc.equals("(Lnet/minecraft/client/model/geom/builders/CubeDeformation;)Lnet/minecraft/client/model/geom/builders/LayerDefinition;")){
+                if(name.equals(method)&&attr.equals("Code")&&(constructor?((flags&8)==0&&desc.equals("()V")):((flags&8)!=0&&desc.equals("(Lnet/minecraft/client/model/geom/builders/CubeDeformation;)Lnet/minecraft/client/model/geom/builders/LayerDefinition;")))){
                     var d=new DataInputStream(new ByteArrayInputStream(data));d.readUnsignedShort();locals=d.readUnsignedShort();int n=d.readInt();if(n<1||n>30000||locals>128)throw new IOException("Model code size");selected=d.readNBytes(n);if(selected.length!=n||d.readUnsignedShort()!=0)throw new IOException("Unsupported exception handlers");
                 }
             }

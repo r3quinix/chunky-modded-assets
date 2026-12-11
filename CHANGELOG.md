@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.2.0 — Mob Test 1 (experimental)
+- Opt-in static adult platypus, raccoon and grizzly bear from original Alex’s Mobs Citadel constructors and textures; restricted static decoder only.
+- Snapshot-specific scene factory, native selected-chunk entity-region read, isolated world-entity-list hook, native BVH rebuild and dedicated scene additional-data records. No core or GPU renderer changes.
+- Host tests: 348 native triangles, 1,077 native leaf ray hits, NBT/JSON records, offsets, yaw and filtering. All prior regression suites passed. Full live scene/region loading, rendering and save/reopen remain untested.
+
 ## 0.1.3 — Armour Test 3 (owner validated)
 - Add six Rogues & Warriors shared Geo model bindings: Warrior/Berserker/Netherite Berserker use warrior_armor; Rogue/Assassin/Netherite Assassin use rogue_armor. Each uses its own texture. Confirmed upstream renderer mapping at ZsoltMolnarrr/Rogues commit 55324475b476adfeeb462fb583f45d369d1732c8.
-- 24 binding tests passed; exact installed Rogues JAR not supplied for host tests. Owner subsequently passed all seven live checks, including Rogues geometry/fit, existing armour/Elytra and CPU/GPU consistency. Existing regression tests passed. No changes to geometry conversion or renderer.
+- 24 binding tests passed; exact installed Rogues JAR not supplied for host tests. Owner subsequently passed all seven live checks, including geometry/fit and CPU/GPU consistency. Existing regression tests passed. No changes to geometry conversion or renderer.
 - Owner passed all eleven 0.1.2 live acceptance checks, including both Elytra types, Alex’s Mobs armour, textures, fit, stands, CPU/GPU consistency and existing Paladins/blocks.
 
 ## 0.1.2 — Armour Test 2 (experimental)

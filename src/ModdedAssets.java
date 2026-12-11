@@ -14,7 +14,8 @@ public final class ModdedAssets implements Plugin {
             Files.createDirectories(dir);
             var provider=new Assets(dir,Boolean.getBoolean("chunky.moddedAssets.hideUnsupported"));
             chunky.registerBlockProvider(provider);
-            new GeoArmor(provider,dir).register();
+            var geo=new GeoArmor(provider,dir);geo.register();
+            if(Boolean.getBoolean("chunky.moddedAssets.mobs"))try{MobScene.install(chunky,new MobAssets(geo));}catch(Exception e){Log.warn("Chunky Modded Assets: static mob hook unavailable",e);}
             Log.info("Chunky Modded Assets: select MODDED_ASSETS BVH implementation to enable experimental armour");
             Log.info("Chunky Modded Assets: indexed "+provider.getSupportedBlocks().size()+" block IDs from "+dir+"; reload scene/chunks to apply");
         } catch(Exception e) { Log.warn("Chunky Modded Assets: cannot load assets",e); }
