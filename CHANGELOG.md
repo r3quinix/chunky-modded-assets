@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.2.0 — Mob Test 2 (experimental)
+## 0.2.0 — Mob Test 2 (owner validated)
 - Fix immutable native NBT request sets, log first exception stack and report scan progress. Reproduced failure and passed actual core parser regression.
-- Pair with OpenCL 0.4.1 Mob Compatibility Test 1 for inherited scene field lookup. Test 1 failed live (no mobs, 143 region errors, GPU manager exception, preview stalls); full application retest pending. Existing geometry and block/armour/Elytra suites passed.
+- Pair with OpenCL 0.4.1 Mob Compatibility Test 1 for inherited scene field lookup. Test 1 failed live (no mobs, 143 region errors, GPU manager exception, preview stalls); existing geometry and block/armour/Elytra suites passed. Owner subsequently passed all fourteen live acceptance checks with the paired OpenCL build, including both previews, world discovery, three animals, save/reopen, reload deduplication, existing armour/blocks and OIDN. No obvious issues reported.
 
 ## 0.2.0 — Mob Test 1 (experimental)
 - Opt-in static adult platypus, raccoon and grizzly bear from original Alex’s Mobs Citadel constructors and textures; restricted static decoder only.
