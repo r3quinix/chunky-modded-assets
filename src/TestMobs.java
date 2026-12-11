@@ -4,11 +4,21 @@ import se.llbit.math.primitive.*;
 import se.llbit.nbt.*;
 import se.llbit.json.*;
 import java.nio.file.*;
+import java.io.*;
 import java.util.*;
 public class TestMobs {
     static void check(boolean b,String m){if(!b)throw new AssertionError(m);}
     static CompoundTag sample(String id,double x,double y,double z,float yaw,int age){var t=new CompoundTag();t.add("id",new StringTag(id));t.add("Pos",new ListTag(Tag.TAG_DOUBLE,List.of(new DoubleTag(x),new DoubleTag(y),new DoubleTag(z))));t.add("Rotation",new ListTag(Tag.TAG_FLOAT,List.of(new FloatTag(yaw),new FloatTag(0))));t.add("Age",new IntTag(age));return t;}
+    static void nativeNbtRead()throws Exception {
+        var root=new CompoundTag();root.add("Entities",new ListTag(Tag.TAG_COMPOUND,List.of(sample("alexsmobs:platypus",-3.5,65,7.25,90,0))));
+        var bytes=new ByteArrayOutputStream();try(var out=new DataOutputStream(bytes)){new NamedTag("",root).write(out);}
+        boolean reproduced=false;try{NamedTag.quickParse(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),Set.of(".Entities"));}catch(UnsupportedOperationException e){reproduced=true;}
+        check(reproduced,"reproduce Test 1 immutable set failure");
+        for(int i=0;i<2;i++){var tags=NamedTag.quickParse(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),MobAssets.entityTagNames());var t=tags.get(".Entities");check(t!=null&&t.isList()&&t.asList().size()==1,"actual NBT list");check(MobAssets.fromNbt(t.get(0),-1,0,-64,320)!=null,"actual saved mob");}
+        System.out.println("PASS actual Chunky NBT quickParse: immutable-set failure reproduced, mutable requests read entity list twice");
+    }
     public static void main(String[] args)throws Exception{
+        nativeNbtRead();
         Path path=Path.of(args[0]);var m=new MobAssets(new GeoArmor(new Assets(path,false),path));int total=0;
         for(String id:new TreeSet<>(MobAssets.BINDINGS.keySet())){
             var n=sample(id,-3.5,65,7.25,90,0);var s=MobAssets.fromNbt(n,-1,0,-64,320);check(s!=null,"NBT "+id);check(MobAssets.fromNbt(n,0,0,-64,320)==null,"chunk filter");check(MobAssets.fromNbt(n,-1,0,70,320)==null,"height filter");check(MobAssets.fromNbt(sample(id,0,65,0,0,-1),0,0,-64,320)==null,"skip juvenile");

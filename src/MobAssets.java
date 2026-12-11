@@ -23,6 +23,8 @@ final class MobAssets {
         JsonObject json(){var j=new JsonObject();j.add("id",id);j.add("x",x);j.add("y",y);j.add("z",z);j.add("yaw",yaw);j.add("key",key);return j;}
         static Spec read(JsonValue v){var j=v.object();return new Spec(j.get("id").stringValue(""),j.get("x").doubleValue(Double.NaN),j.get("y").doubleValue(Double.NaN),j.get("z").doubleValue(Double.NaN),j.get("yaw").doubleValue(Double.NaN),j.get("key").stringValue(""));}
     }
+    // Native NamedTag.quickParse removes matched names from the input set.
+    static Set<String> entityTagNames(){return new HashSet<>(Set.of(".Entities"));}
     static Spec fromNbt(Tag t,int cx,int cz,int ymin,int ymax){
         String id=t.get("id").stringValue("");if(!BINDINGS.containsKey(id)||t.get("Age").intValue(0)<0)return null;
         Tag p=t.get("Pos"),r=t.get("Rotation");if(!p.isList()||p.asList().size()!=3||!r.isList()||r.asList().size()<1)return null;

@@ -1,13 +1,13 @@
 # Chunky Modded Assets — snapshot 495
 
-**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Validated armour baseline:** 0.1.3 Armour Test 3 (all seven live checks passed; 0.1.2 also passed all eleven). **Current experimental build:** 0.2.0 Mob Test 1.
+**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Validated armour baseline:** 0.1.3 Armour Test 3 (all seven live checks passed; 0.1.2 also passed all eleven). **Current experimental build:** 0.2.0 Mob Test 2.
 
 Experimental independent Chunky plugin, targeting core `2.5.0-SNAPSHOT.495.g5acb6c2`. Reads static block models from locally supplied Minecraft mod JARs/ZIPs as data only; does not execute mod code. It is not a Fabric mod. Uses Chunky's BlockProvider, AbstractModelBlock and QuadModel APIs; the existing CPU and OpenCL renderers can consume these interfaces. No changes to the OpenCL plugin are required for this test.
 
 ## Install
 
 1. Close Chunky. Keep the currently working OpenCL plugin installed.
-2. Copy `chunky-modded-assets-0.2.0-snapshot495-mob-test1.jar` (or the validated 0.1.0 baseline if not testing armour) into the Chunky plugins directory and enable it in the launcher if required.
+2. Copy `chunky-modded-assets-0.2.0-snapshot495-mob-test2.jar` (or the validated 0.1.0 baseline if not testing armour) into the Chunky plugins directory and enable it in the launcher if required.
 3. Create `modded-assets` inside the active Chunky settings directory (normally `~/.chunky/modded-assets/`). Copy the original Farmer's Delight mod JAR into that directory. Do NOT put the Minecraft mod JAR in Chunky's plugins directory.
 4. Restart Chunky. Look for `Chunky Modded Assets: indexed 133 block IDs ...` when only the tested Farmer's Delight archive is supplied.
 5. Load the scene again. If an existing scene still shows question marks, reload its chunks or create a fresh scene from the world. Start a fresh render, not a resumed sample dump. Compare CPU and OpenCL.
@@ -92,3 +92,10 @@ Three adult Alex's Mobs animals: `alexsmobs:platypus`, `alexsmobs:raccoon`, `ale
 Implementation note: `MobScene` uses a plugin `SceneFactory`, the protected scene origin, native `MCRegion.getEntityTags`, and an isolated reflection hook into snapshot 495's private `Scene.entities` and `SceneEntities.entities` fields to copy/replace the world entity list (public collection is immutable). Native actors are preserved. After chunk load it rebuilds the native world BVH. Saved records are restored during `fromJson`, before the native octree/BVH load. No Chunky core binary or OpenCL modification. The scene factory, region scan, saved scene round-trip and CPU/OpenCL visuals have **not been live validated**. Full app dependencies unavailable in the build environment; tests validate NBT records and JSON record round trips, not a real world/scene round trip.
 
 Host checks (`USE_TEST_MATH_STUB=1 ./test-mobs.sh CORE_JAR ASSET_DIRECTORY`): three actual model textures and geometry, 348 triangles (grizzly 132, platypus 96, raccoon 120), native BVH leaf pack and 1,077 ray hits, position/negative-chunk/height/age filters, yaw and scene offsets, deduplicated saved record round trip. Existing 95 FD priority variants, 24 Paladins pieces, 24 Rogues bindings, 15 Alex equipment pieces and synthetic Elytra suite also passed. Test-only FastMath/FastUtil classes never ship. Full SAH_MA, in-app chunk discovery, texture orientation/fit and scene reload pending. No assets redistributed.
+
+
+## 0.2.0 Mob Test 2 — integration corrections
+
+Mob Test 1 failed live: no animals, 143 failed entity chunk reads, OpenCL `NoSuchFieldException: entities`, intermittently unresponsive preview. The presence of the region log and GPU exception indicates the custom scene factory was active even if its startup line was not visible. Native `NamedTag.quickParse` removes matched names from the supplied set; passing `Set.of` raised `UnsupportedOperationException` with a null message. Each request now receives a fresh mutable HashSet. Log the first full exception and report scan progress. The actual core NBT parser was tested on a serialized entity list; immutable requests reproduce the failure, two fresh mutable requests successfully read a valid animal record. Three mob geometry and prior armour/block/Elytra suites pass. Native region reading in a real world, full scene persistence and preview responsiveness remain untested here.
+
+**GPU requirement:** use OpenCL `0.4.1-snapshot495-mob-compat-test1` (from the companion fork), not earlier OpenCL builds, when the mob scene factory is enabled. Its reflection helper now resolves inherited fields; all kernels and denoising code unchanged. Install both new JARs, remove older active copies, restart after the previous render-manager crash, keep the existing mob flag and MODDED_ASSETS BVH setting. Reload a test scene from a saved world. If further errors occur, capture the full first region-read exception and import count. The unsupported-block list is separate from animal import (multipart/furniture/custom models still deferred). If GPU/preview problems persist, disable the mob property and return to Modded Assets 0.1.3 and OpenCL Export Test 1. Test CPU/GPU/preview and save/reopen before promoting this build.

@@ -2,7 +2,7 @@
   "name": "Chunky Modded Assets",
   "author": "Chunky Modded Assets contributors",
   "main": "moddedassets.ModdedAssets",
-  "version": "0.2.0-snapshot495-mob-test1",
+  "version": "0.2.0-snapshot495-mob-test2",
   "targetVersion": "2.5.0-SNAPSHOT.495.g5acb6c2",
   "description": "Experimental static block, armour and mob importer for mod asset archives; supports CPU and OpenCL model interfaces."
 }

@@ -45,12 +45,16 @@ final class MobScene extends Scene {
         super.loadChunks(tracker,world,selection);
         try {
             Dimension dim=world.currentDimension();Set<String> seen=new HashSet<>();List<MobAssets.Spec> found=new ArrayList<>();int failed=0;
+            int count=0;
+            try(var scan=tracker.task("Scanning static mob entity chunks")){
             for(ChunkPosition cp:getChunks()){
+                scan.update(getChunks().size(),++count);
                 if(found.size()>=LIMIT||Thread.currentThread().isInterrupted())break;
                 try {var region=dim.getRegion(cp.getRegionPosition());if(!(region instanceof MCRegion mc))continue;
-                    Map<String,Tag> tags=mc.getEntityTags(cp,Set.of(".Entities"));if(tags==null)continue;Tag list=tags.get(".Entities");if(list==null||!list.isList())continue;
+                    Map<String,Tag> tags=mc.getEntityTags(cp,MobAssets.entityTagNames());if(tags==null)continue;Tag list=tags.get(".Entities");if(list==null||!list.isList())continue;
                     for(Tag t:list.asList()){var s=MobAssets.fromNbt(t,cp.x,cp.z,getYClipMin(),getYClipMax());if(s!=null&&seen.add(s.key()))found.add(s);if(found.size()>=LIMIT)break;}
-                }catch(Exception e){failed++;if(failed==1)Log.warn("Modded Assets: entity region read failed at "+cp+": "+e.getMessage());}
+                }catch(Exception e){failed++;if(failed==1)Log.warn("Modded Assets: entity region read failed at "+cp,e);}
+            }
             }
             if(failed>0)Log.warn("Modded Assets: "+failed+" entity chunks could not be read");
             if(Thread.currentThread().isInterrupted())return;
