@@ -14,10 +14,30 @@ import java.util.zip.ZipFile;
 /** Adult default-pose models, read from the local original asset archive. */
 final class MobAssets {
     record Binding(String model,String texture,double scale,Set<String> hidden){}
-    static final Map<String,Binding> BINDINGS=Map.of(
-        "alexsmobs:platypus",new Binding("ModelPlatypus","alexsmobs:entity/platypus",.9,Set.of("fedora")),
-        "alexsmobs:raccoon",new Binding("ModelRaccoon","alexsmobs:entity/raccoon",.75,Set.of()),
-        "alexsmobs:grizzly_bear",new Binding("ModelGrizzlyBear","alexsmobs:entity/grizzly_bear",1,Set.of("hat","microphone")));
+    static final Map<String,Binding> BINDINGS=Map.ofEntries(
+        Map.entry("alexsmobs:platypus",new Binding("ModelPlatypus","alexsmobs:entity/platypus",0.9,Set.of("fedora"))),
+        Map.entry("alexsmobs:raccoon",new Binding("ModelRaccoon","alexsmobs:entity/raccoon",0.75,Set.of())),
+        Map.entry("alexsmobs:grizzly_bear",new Binding("ModelGrizzlyBear","alexsmobs:entity/grizzly_bear",1,Set.of("hat","microphone"))),
+        Map.entry("alexsmobs:moose",new Binding("ModelMoose","alexsmobs:entity/moose_antlered",1,Set.of())),
+        Map.entry("alexsmobs:gazelle",new Binding("ModelGazelle","alexsmobs:entity/gazelle",0.8,Set.of())),
+        Map.entry("alexsmobs:skunk",new Binding("ModelSkunk","alexsmobs:entity/skunk",1,Set.of())),
+        Map.entry("alexsmobs:bison",new Binding("ModelBison","alexsmobs:entity/bison",1,Set.of())),
+        Map.entry("alexsmobs:roadrunner",new Binding("ModelRoadrunner","alexsmobs:entity/roadrunner",1,Set.of())),
+        Map.entry("alexsmobs:toucan",new Binding("ModelToucan","alexsmobs:entity/toucan/toucan_0",0.9,Set.of())),
+        Map.entry("alexsmobs:blue_jay",new Binding("ModelBlueJay","alexsmobs:entity/blue_jay",0.9,Set.of())),
+        Map.entry("alexsmobs:hummingbird",new Binding("ModelHummingbird","alexsmobs:entity/hummingbird_0",0.75,Set.of())),
+        Map.entry("alexsmobs:crow",new Binding("ModelCrow","alexsmobs:entity/crow",1,Set.of())),
+        Map.entry("alexsmobs:crocodile",new Binding("ModelCrocodile","alexsmobs:entity/crocodile_0",0.9,Set.of("crown"))),
+        Map.entry("alexsmobs:alligator_snapping_turtle",new Binding("ModelAlligatorSnappingTurtle","alexsmobs:entity/alligator_snapping_turtle",1,Set.of())),
+        Map.entry("alexsmobs:lobster",new Binding("ModelLobster","alexsmobs:entity/lobster_red",1,Set.of())),
+        Map.entry("alexsmobs:seal",new Binding("ModelSeal","alexsmobs:entity/seal/seal_brown_0",1,Set.of())),
+        Map.entry("alexsmobs:gorilla",new Binding("ModelGorilla","alexsmobs:entity/gorilla",1,Set.of())),
+        Map.entry("alexsmobs:kangaroo",new Binding("ModelKangaroo","alexsmobs:entity/kangaroo",1,Set.of())),
+        Map.entry("alexsmobs:tiger",new Binding("ModelTiger","alexsmobs:entity/tiger/tiger",1,Set.of())),
+        Map.entry("alexsmobs:rhinoceros",new Binding("ModelRhinoceros","alexsmobs:entity/rhinoceros",1.1,Set.of())),
+        Map.entry("alexsmobs:capuchin_monkey",new Binding("ModelCapuchinMonkey","alexsmobs:entity/capuchin_monkey_0",0.8,Set.of())),
+        Map.entry("alexsmobs:sugar_glider",new Binding("ModelSugarGlider","alexsmobs:entity/sugar_glider",1,Set.of())),
+        Map.entry("alexsmobs:jerboa",new Binding("ModelJerboa","alexsmobs:entity/jerboa",0.8,Set.of())));
     record Spec(String id,double x,double y,double z,double yaw,String key){
         boolean valid(){return BINDINGS.containsKey(id)&&Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(z)&&Double.isFinite(yaw)&&Math.abs(x)<3.1e7&&Math.abs(z)<3.1e7&&Math.abs(y)<4096&&Math.abs(yaw)<1e7&&key.length()<256;}
         JsonObject json(){var j=new JsonObject();j.add("id",id);j.add("x",x);j.add("y",y);j.add("z",z);j.add("yaw",yaw);j.add("key",key);return j;}

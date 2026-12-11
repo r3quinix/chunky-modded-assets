@@ -3,6 +3,7 @@ import se.llbit.chunky.block.*;
 import se.llbit.nbt.*;
 import se.llbit.chunky.model.QuadModel;
 import java.nio.file.*;
+import java.util.StringJoiner;
 public class TestAssets {
   static void require(boolean b,String m){if(!b)throw new AssertionError(m);}
   static CompoundTag tag(String id,String variant){var t=new CompoundTag();t.add("Name",new StringTag(id));var p=new CompoundTag();if(!variant.isEmpty())for(String s:variant.split(",")){String[] kv=s.split("=",2);p.add(kv[0],new StringTag(kv[1]));}t.add("Properties",p);return t;}
@@ -18,6 +19,28 @@ public class TestAssets {
     require(priorityFail==0,"priority variant failure");require(a.getBlockByTag("minecraft:stone",tag("minecraft:stone",""))==null,"vanilla interception");
     var b=(ModelBlock)a.getBlockByTag("farmersdelight:tomatoes",tag("farmersdelight:tomatoes","age=3,ropelogged=true"));require(((QuadModel)b.getModel()).getQuads().length==10,"rope geometry");
     var c=(ModelBlock)a.getBlockByTag("farmersdelight:rich_soil",tag("farmersdelight:rich_soil",""));require(((QuadModel)c.getModel()).getQuads().length==6,"cube geometry");
+    for(String facing:new String[]{"north","east","south","west"}){
+      var board=a.getBlockByTag("farmersdelight:cutting_board",tag("farmersdelight:cutting_board","facing="+facing));
+      require(board instanceof ModelBlock,"cutting board "+facing);var model=(QuadModel)((ModelBlock)board).getModel();require(model.getQuads().length==20,"board original mesh");
+    }
+    String[] dirs={"north","east","south","west"};
+    for(int mask=0;mask<16;mask++){
+      StringJoiner props=new StringJoiner(",");for(int i=0;i<4;i++)props.add(dirs[i]+"="+((mask&(1<<i))!=0));
+      var fence=a.getBlockByTag("farmersdelight:rope_fence",tag("farmersdelight:rope_fence",props.toString()));require(fence instanceof ModelBlock,"rope fence "+mask);
+      var mesh=(Assets.ImportedModel)((ModelBlock)fence).getModel();require(mesh.q.length==6+2*Integer.bitCount(mask)&&mesh.t.length==mesh.q.length&&!mesh.full,"rope fence combined geometry "+mask);
+      for(var quad:mesh.q)require(quad.surfaceArea()>0&&Double.isFinite(quad.surfaceArea()),"valid rope fence quad");
+      // Each enabled side reaches its correct boundary, and no disabled side does.
+      double minX=1,maxX=0,minZ=1,maxZ=0;for(var quad:mesh.q)for(int u=0;u<2;u++)for(int v=0;v<2;v++){
+        double x=quad.o.x+u*quad.xv.x+v*quad.yv.x,z=quad.o.z+u*quad.xv.z+v*quad.yv.z;
+        minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);
+      }
+      require((minZ<.001)==((mask&1)!=0)&&(maxX>.999)==((mask&2)!=0)&&(maxZ>.999)==((mask&4)!=0)&&(minX<.001)==((mask&8)!=0),"fence side orientation "+mask);
+    }
+    var logic=Assets.parse("{\"OR\":[{\"a\":\"x|y\"},{\"AND\":[{\"b\":\"true\"},{\"a\":\"!z\"}]}]}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    require(Assets.matches(logic,k->java.util.Map.of("a","y","b","false").getOrDefault(k,""),0),"multipart OR");
+    require(Assets.matches(logic,k->java.util.Map.of("a","w","b","true").getOrDefault(k,""),0),"multipart AND and negation");
+    require(!Assets.matches(logic,k->java.util.Map.of("a","z","b","true").getOrDefault(k,""),0),"multipart negation");
+    System.out.println("PASS cutting board 4 rotations, rope fence 16 connection states, nested multipart predicates");
     // Exercise real BlockSpec dispatch (no Chunky GUI needed), and real quad intersection.
     BlockSpec.blockProviders.add(0,a);
     require(new BlockSpec(tag("farmersdelight:rice_panicles","age=3")).toBlock() instanceof Assets.ImportedBlock,"provider dispatch");

@@ -3,7 +3,7 @@ package moddedassets;
 import java.io.*;
 import java.util.*;
 
-/** Strict interpreter of the three supported, straight-line Citadel model constructors.
+/** Strict interpreter of supported straight-line Citadel model constructors.
  * All objects are inert host-side data. No Minecraft/mod classes are loaded or invoked. */
 final class CitadelModel {
     static final String PREFIX="com/github/alexthe666/alexsmobs/";
@@ -38,6 +38,7 @@ final class CitadelModel {
                     Object[] a=new Object[count];for(int i=count-1;i>=0;i--)a[i]=StaticLayer.pop(stack);Object self=op==184?null:StaticLayer.pop(stack);
                     if(owner.equals(CITADEL+"AdvancedEntityModel")&&name.equals("<init>")&&desc.equals("()V")&&self==SELF&&op==183){}
                     else if(owner.equals(own)&&name.equals("updateDefaultPose")&&desc.equals("()V")&&self==SELF&&op==182){}
+                    else if(owner.equals(own)&&self==SELF&&op==182&&(name.equals("setRotationAngle")||name.equals("setRotateAngle"))&&desc.equals("(L"+CITADEL+"AdvancedModelBox;FFF)V")&&a[0] instanceof Part p){for(int i=0;i<3;i++){double angle=StaticLayer.num(a[i+1]);if(!Double.isFinite(angle)||Math.abs(angle)>32)throw new IOException("Invalid static rotation");p.pose[i+3]=angle;}}
                     else if(owner.equals(CITADEL+"ModelAnimator")&&name.equals("create")&&desc.equals("()L"+CITADEL+"ModelAnimator;")&&op==184){stack.add(ANIMATOR);}
                     else if(owner.equals(CITADEL+"AdvancedModelBox")&&self instanceof Part p){
                         if(name.equals("<init>")&&desc.equals("(L"+CITADEL+"AdvancedEntityModel;Ljava/lang/String;)V")&&op==183&&a[0]==SELF&&a[1] instanceof String n){p.name=n;}
@@ -48,7 +49,7 @@ final class CitadelModel {
                         else throw new IOException("Unsupported Citadel call "+name+desc);
                     }else throw new IOException("Unsupported method "+owner+"."+name+desc);
                 }
-                case 177->{if(in.available()!=0||!stack.isEmpty()||tw<1||th<1||tw>2048||th>2048)throw new IOException("Invalid constructor return");List<Part> roots=parts.stream().filter(p->p.parent==null).toList();if(roots.size()!=1||!"root".equals(roots.get(0).name))throw new IOException("Expected one root");return new StaticLayer.Layer(convert(roots.get(0),0),tw,th);}
+                case 177->{if(in.available()!=0||!stack.isEmpty()||tw<1||th<1||tw>2048||th>2048)throw new IOException("Invalid constructor return");List<Part> roots=parts.stream().filter(p->p.parent==null).toList();if(roots.size()!=1||!("root".equals(roots.get(0).name)||"body".equals(roots.get(0).name)))throw new IOException("Expected one root");return new StaticLayer.Layer(convert(roots.get(0),0),tw,th);}
                 default->throw new IOException("Unsupported Citadel instruction "+op);
             }if(stack.size()>512)throw new IOException("Stack limit");}
         }catch(RuntimeException e){throw new IOException("Malformed Citadel model",e);}throw new IOException("No constructor return");

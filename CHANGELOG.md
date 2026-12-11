@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.2.1 — Mob Test 3 (experimental)
+- Add 20 adult Alex’s Mobs static models, retaining original three. Constant Citadel limb rotations and single body root supported; fixed default textures/scale; no animation or positioning UI.
+- Farmer’s Delight cutting board explicit geometry works without missing thin_block parent; generic static multipart model composition supports rope fence, nested conditions and per-part rotations. No UV lock.
+- Host tests: 23 animal meshes, 2936 triangles, 8296 native BVH ray hits; 4 board orientations and 16 fence states/directions; all prior block/armour/Elytra regressions passed. Live application/visual validation pending. No OpenCL or core changes.
+
 ## 0.2.0 — Mob Test 2 (owner validated)
 - Fix immutable native NBT request sets, log first exception stack and report scan progress. Reproduced failure and passed actual core parser regression.
-- Pair with OpenCL 0.4.1 Mob Compatibility Test 1 for inherited scene field lookup. Test 1 failed live (no mobs, 143 region errors, GPU manager exception, preview stalls); existing geometry and block/armour/Elytra suites passed. Owner subsequently passed all fourteen live acceptance checks with the paired OpenCL build, including both previews, world discovery, three animals, save/reopen, reload deduplication, existing armour/blocks and OIDN. No obvious issues reported.
+- Pair with OpenCL 0.4.1 Mob Compatibility Test 1 for inherited scene field lookup. Test 1 failed live (no mobs, 143 region errors, GPU manager exception, preview stalls); existing geometry and block/armour/Elytra suites passed. Owner subsequently passed all fourteen live checks with the paired OpenCL build, including both previews, world discovery, three animals, save/reopen, reload deduplication, armour/blocks and OIDN. No obvious issues reported.
 
 ## 0.2.0 — Mob Test 1 (experimental)
 - Opt-in static adult platypus, raccoon and grizzly bear from original Alex’s Mobs Citadel constructors and textures; restricted static decoder only.

@@ -32,7 +32,7 @@ final class MobScene extends Scene {
     static void install(Chunky chunky,MobAssets mobs)throws ReflectiveOperationException {
         if(chunky.sceneInitialized()||chunky.getSceneFactory()!=SceneFactory.DEFAULT){Log.warn("Modded Assets mob import disabled: another scene factory is active or scene already initialized");return;}
         Access a=new Access();chunky.setSceneFactory(new SceneFactory(){public Scene newScene(){return new MobScene(mobs,a);}public Scene copyScene(Scene s){return new MobScene(s,mobs,a);}});
-        Log.info("Modded Assets: experimental static mob scene factory enabled (platypus, raccoon, grizzly bear)");
+        Log.info("Modded Assets: experimental static mob scene factory enabled ("+MobAssets.BINDINGS.size()+" supported species)");
     }
     List<Entity> nativeEntities(){List<Entity> l=new ArrayList<>();for(Entity e:getEntities())if(!(e instanceof MobAssets.Mob))l.add(e);return l;}
     void replaceMobs(List<MobAssets.Spec> specs)throws IllegalAccessException {List<Entity> l=nativeEntities();int n=0;for(var s:specs)try{mobs.layer(s.id());l.add(mobs.new Mob(s));n++;}catch(Exception e){mobs.warn(s.id(),e);}access.replace(this,l);Log.info("Modded Assets: imported "+n+" static mobs");}

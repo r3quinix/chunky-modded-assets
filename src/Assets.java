@@ -60,9 +60,9 @@ public final class Assets implements BlockProvider {
     @Override public synchronized Block getBlockByTag(String id,Tag tag) {
         if(!states.containsKey(id))return null;
         try {
-            var props=BlockSpec.getPropertiesTag(tag);var selected=select(states.get(id),k->props.get(k).stringValue(""));
+            var props=BlockSpec.getPropertiesTag(tag);var selected=selectModels(states.get(id),k->props.get(k).stringValue(""));
             String key=id+"/"+selected.toCompactString();var mesh=meshes.get(key);
-            if(mesh==null){mesh=compile(selected);meshes.put(key,mesh);}
+            if(mesh==null){mesh=compileModels(selected);meshes.put(key,mesh);}
             return new ImportedBlock(id,mesh);
         }catch(Exception e){warn(id,e);return hide?Air.INSTANCE:null;}
     }
@@ -80,6 +80,40 @@ public final class Assets implements BlockProvider {
         if(best.isArray()){if(best.array().isEmpty())throw new IOException("Empty variants");best=best.array().get(0);}
         if(!best.isObject())throw new IOException("Invalid variant");return best.object();
     }
+    static JsonArray selectModels(JsonObject state,java.util.function.Function<String,String> prop)throws IOException {
+        var result=new JsonArray();
+        if(state.get("variants").isObject()){result.add(select(state,prop));return result;}
+        var multipart=state.get("multipart");if(!multipart.isArray()||multipart.array().size()>128)throw new IOException("Unsupported blockstate");
+        for(var entry:multipart.array()){
+            if(!entry.isObject())throw new IOException("Invalid multipart entry");
+            var when=entry.object().get("when");if(!when.isUnknown()&&!matches(when,prop,0))continue;
+            var apply=entry.object().get("apply");if(apply.isArray()){if(apply.array().isEmpty())throw new IOException("Empty multipart apply");apply=apply.array().get(0);}
+            if(!apply.isObject())throw new IOException("Invalid multipart apply");result.add(apply);
+        }
+        if(result.isEmpty())throw new IOException("No matching multipart models");return result;
+    }
+    static boolean matches(JsonValue condition,java.util.function.Function<String,String> prop,int depth)throws IOException {
+        if(depth>16||!condition.isObject())throw new IOException("Invalid multipart condition");
+        for(var member:condition.object()){
+            if(member.name.equals("OR")||member.name.equals("AND")){
+                if(!member.value.isArray()||member.value.array().isEmpty())throw new IOException("Invalid multipart logical condition");
+                boolean and=member.name.equals("AND"),matched=and;
+                for(var child:member.value.array()){boolean m=matches(child,prop,depth+1);matched=and?matched&&m:matched||m;}
+                if(!matched)return false;
+            }else{
+                String value=member.value.stringValue("");String actual=prop.apply(member.name);
+                if(value.isEmpty()||actual.isEmpty())return false;
+                boolean neg=value.startsWith("!");if(neg)value=value.substring(1);
+                if(Arrays.asList(value.split("\\|",-1)).contains(actual)==neg)return false;
+            }
+        }return true;
+    }
+    ImportedModel compileModels(JsonArray selected)throws Exception {
+        if(selected.size()==1)return compile(selected.get(0).object());
+        List<Quad> q=new ArrayList<>();List<Texture> t=new ArrayList<>();List<Tint> tint=new ArrayList<>();
+        for(var v:selected){var m=compile(v.object());Collections.addAll(q,m.q);Collections.addAll(t,m.t);Collections.addAll(tint,m.tint);if(q.size()>8192)throw new IOException("Multipart geometry limit");}
+        return new ImportedModel(q.toArray(Quad[]::new),t.toArray(Texture[]::new),tint.toArray(Tint[]::new),false);
+    }
     Model resolve(String name,Set<String> visiting)throws Exception {
         name=id(name);if(models.containsKey(name))return models.get(name);
         if(visiting.size()>=32||!visiting.add(name))throw new IOException("Model inheritance cycle/depth limit");
@@ -87,7 +121,10 @@ public final class Assets implements BlockProvider {
             String path=resource(name,"models",".json");JsonObject j=resources.containsKey(path)?readJson(path):template(name);
             if(!j.get("loader").isUnknown())throw new IOException("Custom model loader");
             Map<String,String> tex=new HashMap<>();JsonArray elements=null;
-            String parent=j.get("parent").stringValue("");if(!parent.isEmpty()){var p=resolve(parent,visiting);tex.putAll(p.textures);elements=p.elements;}
+            String parent=j.get("parent").stringValue("");if(!parent.isEmpty()){
+                // thin_block supplies display metadata; the child supplies its own complete mesh.
+                if(!(id(parent).equals("minecraft:block/thin_block")&&j.get("elements").isArray()&&!resources.containsKey(resource(parent,"models",".json")))){var p=resolve(parent,visiting);tex.putAll(p.textures);elements=p.elements;}
+            }
             for(var m:j.get("textures").object())tex.put(m.name,m.value.stringValue(""));
             if(j.get("elements").isArray())elements=j.get("elements").array();
             var result=new Model(Map.copyOf(tex),elements);models.put(name,result);return result;

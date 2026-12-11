@@ -30,6 +30,6 @@ public class TestMobs {
             var turn=new MobAssets.Spec(id,s.x(),s.y(),s.z(),0,s.key());var turned=m.geometry(turn,new Vector3(3.5,-65,-7.25));check(Math.abs(((TexturedTriangle)turned.get(0)).bounds.xmin-((TexturedTriangle)list.get(0)).bounds.xmin)>.0001,"yaw change");
         }
         check(MobAssets.fromNbt(sample("minecraft:cow",0,65,0,0,0),0,0,-64,320)==null,"unknown skipped");
-        System.out.println("PASS 3 actual model textures/geometry, "+total+" native triangles, NBT filters, yaw/offset and scene snapshot records");
+        System.out.println("PASS "+MobAssets.BINDINGS.size()+" actual model textures/geometry, "+total+" native triangles, NBT filters, yaw/offset and scene snapshot records");
     }
 }
