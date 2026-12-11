@@ -23,6 +23,13 @@ public class TestGeoArmor {
                 slots++;total+=triangles.size();System.out.println(id+": "+triangles.size()+" triangles");
             }
         }
+        // Validate all 24 shared-model bindings independently of the optional Rogues archive.
+        for(String set:List.of("warrior_armor","berserker_armor","netherite_berserker_armor","rogue_armor","assassin_armor","netherite_assassin_armor")){
+            String model=set.contains("warrior")||set.contains("berserker")?"warrior_armor":"rogue_armor";
+            for(String slot:GeoArmor.SLOTS){var b=geo.binding("rogues:"+set+"_"+slot,slot);
+                check(b!=null&&b.model().equals("rogues:"+model)&&b.texture().equals("rogues:armor/"+set),"Rogues shared-model binding "+set+" "+slot);}
+        }
+        System.out.println("PASS: 24 Rogues item-to-model bindings (not geometry tests)");
         check(textures.size()==6,"Six distinct texture objects");check(geo.models.size()==2,"Two shared geometry files");
         check(geo.binding("minecraft:iron_helmet","head")==null,"Vanilla unchanged");check(geo.binding("other:missing_helmet","head")==null,"Unsupported unchanged");
         actor.gear.add("head",item("paladins:paladin_armor_head"));String before=actor.gear.toCompactString();var head=geo.armour(geo.binding("paladins:paladin_armor_head","head"),"head",actor,false,new Vector3());

@@ -34,6 +34,11 @@ final class GeoArmor {
         this.assets=assets;this.equipment=new EquipmentArmor(assets,this);this.elytra=new Elytra(this);
         for(String set:List.of("paladin_armor","crusader_armor","netherite_crusader_armor","priest_robe","prior_robe","netherite_prior_robe"))
             overrides.put("paladins:"+set,new Binding("paladins:"+(set.endsWith("robe")?"priest_robes":"paladin_armor"),"paladins:armor/"+set));
+        // RPG Series Rogues: shared meshes, per-set textures (upstream renderer bindings).
+        for(String set:List.of("warrior_armor","berserker_armor","netherite_berserker_armor"))
+            overrides.put("rogues:"+set,new Binding("rogues:warrior_armor","rogues:armor/"+set));
+        for(String set:List.of("rogue_armor","assassin_armor","netherite_assassin_armor"))
+            overrides.put("rogues:"+set,new Binding("rogues:rogue_armor","rogues:armor/"+set));
         Path mapping=directory.resolve("armor-mappings.json");
         if(Files.isRegularFile(mapping))try {
             if(Files.size(mapping)>Assets.LIMIT)throw new IOException("Mapping file too large");

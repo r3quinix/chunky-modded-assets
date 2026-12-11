@@ -1,13 +1,13 @@
 # Chunky Modded Assets — snapshot 495
 
-**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Current experimental build:** 0.1.2 Armour Test 2.
+**Validated block baseline:** 0.1.0 Test 1 (all ten live checks passed). **Validated armour baseline:** 0.1.2 Armour Test 2 (all eleven live checks passed). **Current experimental build:** 0.1.3 Armour Test 3.
 
 Experimental independent Chunky plugin, targeting core `2.5.0-SNAPSHOT.495.g5acb6c2`. Reads static block models from locally supplied Minecraft mod JARs/ZIPs as data only; does not execute mod code. It is not a Fabric mod. Uses Chunky's BlockProvider, AbstractModelBlock and QuadModel APIs; the existing CPU and OpenCL renderers can consume these interfaces. No changes to the OpenCL plugin are required for this test.
 
 ## Install
 
 1. Close Chunky. Keep the currently working OpenCL plugin installed.
-2. Copy `chunky-modded-assets-0.1.2-snapshot495-armor-test2.jar` (or the validated 0.1.0 baseline if not testing armour) into the Chunky plugins directory and enable it in the launcher if required.
+2. Copy `chunky-modded-assets-0.1.3-snapshot495-armor-test3.jar` (or the validated 0.1.0 baseline if not testing armour) into the Chunky plugins directory and enable it in the launcher if required.
 3. Create `modded-assets` inside the active Chunky settings directory (normally `~/.chunky/modded-assets/`). Copy the original Farmer's Delight mod JAR into that directory. Do NOT put the Minecraft mod JAR in Chunky's plugins directory.
 4. Restart Chunky. Look for `Chunky Modded Assets: indexed 133 block IDs ...` when only the tested Farmer's Delight archive is supplied.
 5. Load the scene again. If an existing scene still shows question marks, reload its chunks or create a fresh scene from the world. Start a fresh render, not a resumed sample dump. Compare CPU and OpenCL.
@@ -60,6 +60,10 @@ Alex's Mobs Continued `2.3.0-fabric+26.2` has 15 equipment definitions: 12 piece
 - For both types select `MODDED_ASSETS` as the BVH build method and reload the scene. Standard vanilla armour remains native. This release leaves the Geo geometry conversion and block model compilation unchanged.
 
 Run `./test-equipment.sh CORE_JAR ASSET_DIRECTORY [CHUNKY_RUNTIME_CLASSPATH]`. With `USE_TEST_MATH_STUB=1`, the local tests compiled all 15 Alex's Mobs equipment pieces (808 native triangles), checked normals, UV bounds, actor wrapping and preservation of gear; the separate `./test-elytra.sh` suite uses a synthetic vanilla texture and checks 24 triangles, rear attachment, symmetry, pose, offset, actor dispatch and native BVH ray hits. Paladins regression: 24 pieces/1296 triangles, native leaf packing and 203 ray hits. Farmer's Delight regression: 95 priority variants passed; 111 plant ray hits, 114 misses. Test substitutes are not packaged. Actual vanilla Elytra texture loading, custom armour fit, UV orientation, player/stand pose fidelity and live CPU/GPU rendering of the new assets are pending. These are not claims of visual parity.
+
+## Rogues & Warriors shared model bindings (0.1.3)
+
+The upstream [Warrior renderer](https://github.com/ZsoltMolnarrr/Rogues/blob/55324475b476adfeeb462fb583f45d369d1732c8/common/src/main/java/net/rogues/client/armor/WarriorArmorRenderer.java) and [Rogue renderer](https://github.com/ZsoltMolnarrr/Rogues/blob/55324475b476adfeeb462fb583f45d369d1732c8/common/src/main/java/net/rogues/client/armor/RogueArmorRenderer.java) specify shared `warrior_armor` and `rogue_armor` Geo models with distinct textures. Built-in bindings now cover Warrior, Berserker, Netherite Berserker, Rogue, Assassin and Netherite Assassin (four slots each). User `armor-mappings.json` overrides retain precedence. Copy the original Rogues JAR into the asset directory, restart and reload with MODDED_ASSETS BVH selected. All 24 binding checks and prior regression suites passed; the exact installed Rogues archive was not supplied, so its geometry and visuals still require testing. All eleven owner acceptance checks for 0.1.2 passed. No new rendering or model parsing changes.
 
 ## Limits
 

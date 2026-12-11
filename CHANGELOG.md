@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 — Armour Test 3 (experimental)
+- Add six Rogues & Warriors shared Geo model bindings: Warrior/Berserker/Netherite Berserker use warrior_armor; Rogue/Assassin/Netherite Assassin use rogue_armor. Each uses its own texture. Confirmed upstream renderer mapping at ZsoltMolnarrr/Rogues commit 55324475b476adfeeb462fb583f45d369d1732c8.
+- 24 binding tests passed; exact installed Rogues JAR not supplied, so new geometry and visual tests are pending. Existing regression tests passed. No changes to geometry conversion or renderer.
+- Owner passed all eleven 0.1.2 live acceptance checks, including both Elytra types, Alex’s Mobs armour, textures, fit, stands, CPU/GPU consistency and existing Paladins/blocks.
+
 ## 0.1.2 — Armour Test 2 (experimental)
 - Limited modern equipment JSON support for standard humanoid layers.
 - Restricted static Java model decoder and Alex's Mobs equipment bindings; 15 items generated 808 native triangles without executing mod code.
